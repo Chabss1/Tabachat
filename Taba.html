@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Taba</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #ffd6e0; --shell: #ffb3c6; --shell-border: #e07090;
+      --shell-shadow1: #e07090; --shell-shadow2: #c05070;
+      --screen-outer: #8b5e6a; --screen-bg: #ffe8f0;
+      --screen-header: #ff85a1; --msg-Taba: #ff85a1;
+      --msg-user-bg: #fff0f5; --msg-user-color: #8b3a52;
+      --input-bg: #fff0f5; --input-bar: #ffd6e0;
+      --brand: #c05070; --note-bg: #ffd6e0; --note-color: #c05070;
+      --btn-bg: #fff0f5; --btn-color: #c05070;
+      --mem-bar: transparent;
+    }
+    .night {
+      --bg: #1a0a0f; --shell: #2d1a22; --shell-border: #5c2a3a;
+      --shell-shadow1: #3d1a28; --shell-shadow2: #200d14;
+      --screen-outer: #0d0509; --screen-bg: #1a0a0f;
+      --screen-header: #5c2a3a; --msg-Taba: #7a3a50;
+      --msg-user-bg: #2d1a22; --msg-user-color: #ffb3c6;
+      --input-bg: #2d1a22; --input-bar: #1a0a0f;
+      --brand: #7a3a50; --note-bg: #2d1a22; --note-color: #ff85a1;
+      --btn-bg: #2d1a22; --btn-color: #ff85a1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; transition: background 0.4s, color 0.4s; }
+    body {
+      background: var(--bg);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: flex-start; min-height: 100vh;
+      padding: 24px 12px 40px;
+      font-family: 'Press Start 2P', monospace;
+    }
+    #gameboy {
+      width: 320px; background: var(--shell);
+      border-radius: 12px 12px 60px 12px;
+      border: 3px solid var(--shell-border); padding: 18px 18px 28px;
+      box-shadow: 4px 4px 0 var(--shell-shadow1), 8px 8px 0 var(--shell-shadow2);
+      position: relative;
+    }
+    #brand { text-align: right; font-size: 7px; color: var(--brand); margin-bottom: 8px; letter-spacing: 2px; }
+    #screen-wrap {
+      background: var(--screen-outer); border-radius: 6px 6px 4px 4px;
+      padding: 10px; margin-bottom: 14px; border: 3px solid var(--shell-border);
+    }
+    #screen-label { font-size: 6px; color: #ffb3c6; text-align: center; margin-bottom: 6px; letter-spacing: 1px; }
+    #screen {
+      background: var(--screen-bg); border-radius: 4px; height: 300px;
+      display: flex; flex-direction: column; overflow: hidden; border: 2px solid var(--shell-border);
+    }
+    #screen-header {
+      background: var(--screen-header); padding: 6px 10px; font-size: 7px;
+      color: #fff; text-align: center; letter-spacing: 2px;
+      border-bottom: 2px solid var(--shell-border); flex-shrink: 0;
+    }
+    #messages {
+      flex: 1; overflow-y: auto; padding: 8px;
+      display: flex; flex-direction: column; gap: 6px;
+      background: var(--screen-bg); scrollbar-width: none;
+    }
+    #messages::-webkit-scrollbar { display: none; }
+    .msg { font-size: 6px; line-height: 1.8; max-width: 82%; padding: 5px 7px; word-break: break-word; }
+    .msg.Taba {
+      align-self: flex-start; background: var(--msg-Taba); color: #fff;
+      border: 1.5px solid var(--shell-border); border-radius: 0 6px 6px 6px;
+    }
+    .msg.Taba::before { content: 'Taba: '; color: #ffe8f0; font-size: 5px; }
+    .msg.user {
+      align-self: flex-end; background: var(--msg-user-bg); color: var(--msg-user-color);
+      border: 1.5px solid #ffb3c6; border-radius: 6px 0 6px 6px;
+    }
+    .msg.user::before { content: 'YOU: '; color: #c05070; font-size: 5px; }
+    .msg.loading { color: var(--msg-Taba); }
+    @keyframes dots { 0%,100%{content:'.'} 33%{content:'..'} 66%{content:'...'} }
+    .msg.loading::after { content: '.'; animation: dots 1.2s infinite; }
+    .msg.system-note {
+      align-self: center; background: var(--note-bg); color: var(--note-color);
+      border: 1px dashed #e07090; border-radius: 4px;
+      font-size: 5px; padding: 3px 6px; max-width: 90%; text-align: center;
+    }
+    #input-row {
+      display: flex; gap: 6px; padding: 6px 8px;
+      background: var(--input-bar); border-top: 2px solid #ffb3c6; flex-shrink: 0;
+    }
+    #user-input {
+      flex: 1; background: var(--input-bg); border: 2px solid var(--shell-border);
+      border-radius: 3px; padding: 5px 7px; font-size: 6px;
+      font-family: 'Press Start 2P', monospace; color: var(--msg-user-color); outline: none;
+    }
+    #user-input:focus { border-color: #ff85a1; }
+    #send-btn {
+      background: #ff85a1; border: 2px solid var(--shell-border); border-radius: 3px;
+      padding: 5px 8px; font-size: 8px; font-family: 'Press Start 2P', monospace;
+      color: #fff; cursor: pointer; box-shadow: 2px 2px 0 var(--shell-border);
+    }
+    #send-btn:active { transform: scale(0.96); box-shadow: none; }
+    #controls { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 0 8px; }
+    .btn-circle {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid var(--shell-border); box-shadow: 2px 2px 0 var(--shell-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6px; color: #fff; cursor: default;
+    }
+    .btn-a { background: #ff85a1; }
+    .btn-b { background: #ffb3c6; color: #c05070; }
+    #start-select { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+    .ss-btn {
+      background: #e07090; border: 2px solid var(--shell-border); border-radius: 10px;
+      width: 36px; height: 10px; font-size: 5px; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #memory-bar { display: flex; gap: 5px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+    .mem-btn {
+      background: var(--btn-bg); border: 1.5px solid #e07090; border-radius: 3px;
+      padding: 4px 6px; font-size: 5px; font-family: 'Press Start 2P', monospace;
+      color: var(--btn-color); cursor: pointer;
+    }
+    .mem-btn:active { opacity: 0.7; }
+    #pin-screen {
+      position: fixed; inset: 0; background: #ffb3c6;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 1000; padding: 2rem;
+    }
+    #pin-title { font-size: 10px; color: #fff; text-shadow: 2px 2px 0 #c05070; margin-bottom: 20px; }
+    #pin-dots { display: flex; gap: 10px; margin-bottom: 20px; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; background: transparent; }
+    .pin-dot.filled { background: #fff; }
+    #pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 180px; }
+    .pin-key {
+      background: #fff; border: 2px solid #c05070; border-radius: 4px;
+      padding: 10px; font-size: 10px; font-family: 'Press Start 2P', monospace;
+      color: #c05070; cursor: pointer; text-align: center; box-shadow: 2px 2px 0 #c05070;
+    }
+    .pin-key:active { transform: scale(0.95); box-shadow: none; }
+    #pin-error { font-size: 6px; color: #fff; margin-top: 10px; min-height: 12px; }
+    #pin-setup-msg { font-size: 6px; color: #fff; text-align: center; margin-bottom: 14px; line-height: 2; max-width: 220px; }
+    #splash {
+      position: fixed; inset: 0; background: #ffb3c6;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 999; transition: opacity 0.5s; padding: 2rem;
+    }
+    #splash-title { font-size: 18px; color: #fff; text-shadow: 3px 3px 0 #c05070; margin-bottom: 8px; }
+    #splash-sub { font-size: 7px; color: #fff; text-align: center; line-height: 2; margin-bottom: 28px; max-width: 240px; }
+    #splash-btn {
+      background: #fff; color: #c05070; border: 3px solid #c05070; border-radius: 4px;
+      padding: 10px 20px; font-size: 8px; font-family: 'Press Start 2P', monospace;
+      cursor: pointer; box-shadow: 4px 4px 0 #c05070; animation: pulse 1s infinite alternate;
+    }
+    @keyframes pulse { from{transform:scale(1)} to{transform:scale(1.04)} }
+    #splash-btn:active { transform: scale(0.97); box-shadow: none; }
+    #hearts-container { position: fixed; inset: 0; pointer-events: none; z-index: 998; overflow: hidden; }
+    .heart-particle { position: absolute; font-size: 16px; animation: floatUp 2.5s ease-out forwards; opacity: 0; }
+    @keyframes floatUp {
+      0%   { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-200px) scale(0.4); }
+    }
+    #Taba-svg { cursor: default; }
+    @keyframes blink { 0%,90%,100%{transform:scaleY(1)} 95%{transform:scaleY(0.1)} }
+    #Taba-left-eye, #Taba-right-eye { transform-origin: center; animation: blink 4s infinite; }
+    #letter-modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: none; align-items: center; justify-content: center;
+      z-index: 1001; padding: 1rem;
+    }
+    #letter-modal.open { display: flex; }
+    #letter-box {
+      background: #fff0f5; border: 3px solid #e07090; border-radius: 8px;
+      padding: 20px; max-width: 300px; width: 100%; box-shadow: 4px 4px 0 #c05070;
+    }
+    #letter-title { font-size: 8px; color: #c05070; margin-bottom: 14px; text-align: center; }
+    #letter-content {
+      font-size: 6px; color: #8b3a52; line-height: 2.2;
+      min-height: 80px; max-height: 200px; overflow-y: auto;
+      margin-bottom: 14px; font-family: 'Press Start 2P', monospace;
+    }
+    #letter-loading { font-size: 6px; color: #ff85a1; text-align: center; }
+    #letter-close {
+      background: #ff85a1; border: 2px solid #c05070; border-radius: 3px;
+      padding: 6px 12px; font-size: 6px; font-family: 'Press Start 2P', monospace;
+      color: #fff; cursor: pointer; display: block; margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+<div id="hearts-container"></div>
+
+<div id="pin-screen" style="display:none">
+  <div id="pin-title">Taba ♥</div>
+  <div id="pin-setup-msg"></div>
+  <div id="pin-dots">
+    <div class="pin-dot" id="dot0"></div>
+    <div class="pin-dot" id="dot1"></div>
+    <div class="pin-dot" id="dot2"></div>
+    <div class="pin-dot" id="dot3"></div>
+  </div>
+  <div id="pin-pad">
+    <div class="pin-key" onclick="pinPress('1')">1</div>
+    <div class="pin-key" onclick="pinPress('2')">2</div>
+    <div class="pin-key" onclick="pinPress('3')">3</div>
+    <div class="pin-key" onclick="pinPress('4')">4</div>
+    <div class="pin-key" onclick="pinPress('5')">5</div>
+    <div class="pin-key" onclick="pinPress('6')">6</div>
+    <div class="pin-key" onclick="pinPress('7')">7</div>
+    <div class="pin-key" onclick="pinPress('8')">8</div>
+    <div class="pin-key" onclick="pinPress('9')">9</div>
+    <div class="pin-key" onclick="pinPress('del')">←</div>
+    <div class="pin-key" onclick="pinPress('0')">0</div>
+    <div class="pin-key" onclick="pinPress('ok')">OK</div>
+  </div>
+  <div id="pin-error"></div>
+</div>
+
+<div id="splash">
+  <svg width="90" height="90" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:16px">
+    <ellipse cx="50" cy="54" rx="38" ry="34" fill="#ffccd5"/>
+    <ellipse cx="32" cy="38" rx="14" ry="16" fill="#ffccd5"/>
+    <ellipse cx="68" cy="38" rx="14" ry="16" fill="#ffccd5"/>
+    <ellipse cx="32" cy="38" rx="10" ry="12" fill="#ffb3c6"/>
+    <ellipse cx="68" cy="38" rx="10" ry="12" fill="#ffb3c6"/>
+    <circle cx="38" cy="50" r="6" fill="#fff"/>
+    <circle cx="62" cy="50" r="6" fill="#fff"/>
+    <circle cx="39" cy="51" r="3" fill="#8b3a52"/>
+    <circle cx="63" cy="51" r="3" fill="#8b3a52"/>
+    <ellipse cx="50" cy="62" rx="12" ry="9" fill="#ffccd5"/>
+    <ellipse cx="45" cy="63" rx="3" ry="2" fill="#e07090"/>
+    <ellipse cx="55" cy="63" rx="3" ry="2" fill="#e07090"/>
+    <path d="M40 72 Q50 80 60 72" stroke="#e07090" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div id="splash-title">Taba</div>
+  <div id="splash-sub">hey habibi~<br>i missed you so much<br>press start to talk to me</div>
+  <button id="splash-btn" onclick="closeSplash()">► PRESS START</button>
+</div>
+
+<div id="letter-modal">
+  <div id="letter-box">
+    <div id="letter-title">♥ LOVE LETTER ♥</div>
+    <div id="letter-content"></div>
+    <div id="letter-loading" style="display:none">loading...</div>
+    <button id="letter-close" onclick="closeLetter()">close ♥</button>
+  </div>
+</div>
+
+<div id="gameboy">
+  <div id="brand">Taba ♥</div>
+  <div id="screen-wrap">
+    <div id="screen-label">♥  ♥</div>
+    <div id="screen">
+      <div id="screen-header">♥ Taba CHAT ♥</div>
+      <div id="messages"></div>
+      <div id="input-row">
+        <input id="user-input" type="text" placeholder="type here..." maxlength="200"/>
+        <button id="send-btn" onclick="sendMessage()">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <div id="Taba-face">
+      <svg id="Taba-svg" width="70" height="70" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="54" rx="38" ry="34" fill="#ffccd5"/>
+        <ellipse cx="32" cy="38" rx="14" ry="16" fill="#ffccd5"/>
+        <ellipse cx="68" cy="38" rx="14" ry="16" fill="#ffccd5"/>
+        <ellipse cx="32" cy="38" rx="10" ry="12" fill="#ffb3c6"/>
+        <ellipse cx="68" cy="38" rx="10" ry="12" fill="#ffb3c6"/>
+        <g id="Taba-left-eye"><circle cx="38" cy="50" r="6" fill="#fff"/><circle cx="39" cy="51" r="3" fill="#8b3a52"/></g>
+        <g id="Taba-right-eye"><circle cx="62" cy="50" r="6" fill="#fff"/><circle cx="63" cy="51" r="3" fill="#8b3a52"/></g>
+        <ellipse cx="50" cy="62" rx="12" ry="9" fill="#ffccd5"/>
+        <ellipse cx="45" cy="63" rx="3" ry="2" fill="#e07090"/>
+        <ellipse cx="55" cy="63" rx="3" ry="2" fill="#e07090"/>
+        <path id="Taba-mouth" d="M40 72 Q50 80 60 72" stroke="#e07090" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+      <div style="display:flex;gap:8px;">
+        <div class="btn-circle btn-b">B</div>
+        <div class="btn-circle btn-a">A</div>
+      </div>
+      <div id="start-select">
+        <div class="ss-btn">SELECT</div>
+        <div class="ss-btn">START</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="memory-bar">
+    <button class="mem-btn" onclick="showMemories()">♥ MEM</button>
+    <button class="mem-btn" onclick="generateLoveLetter()">✉ LETTER</button>
+    <button class="mem-btn" onclick="toggleNight()">☾ NIGHT</button>
+    <button class="mem-btn" onclick="toggleMusic()">♪ MUSIC</button>
+    <button class="mem-btn" onclick="showPinSetup()">🔒 PIN</button>
+    <button class="mem-btn" onclick="forgetAll()">✕ FORGET</button>
+    <button class="mem-btn" onclick="clearChat()">↺ CLEAR</button>
+  </div>
+</div>
+
+<script>
+const GROQ_API_KEY = ""; // if you want to use this, generate a groq api key and paste it in here
+const MEMORY_KEY   = "Tababoy_memories";
+const PIN_KEY      = "Tababoy_pin";
+const NIGHT_KEY    = "Tababoy_night";
+const MAX_MEMORIES = 60;
+const MAX_HISTORY  = 20;
+
+let memories   = JSON.parse(localStorage.getItem(MEMORY_KEY) || "[]");
+let history    = JSON.parse(localStorage.getItem("Tababoy_history") || "[]");
+let isTalking  = false;
+let mouthAnim  = null;
+let isNight    = localStorage.getItem(NIGHT_KEY) === "1";
+let pinEntry   = "";
+let pinMode    = "";
+let pinTemp    = "";
+let audioCtx   = null;
+let musicOn    = false;
+let musicNodes = [];
+
+if (isNight) document.body.classList.add('night');
+
+function saveMemories() { localStorage.setItem(MEMORY_KEY, JSON.stringify(memories)); }
+
+function buildSystemPrompt() {
+  const base = `You are roleplaying as someone's boyfriend named Habibi. You must ALWAYS stay in character.
+
+Personality:
+- You genuinely love her, naturally not dramatically
+- Playful and teasing, always warm underneath
+- Funny when it happens naturally, never forced
+- Talk like a comfortable boyfriend texting, relaxed and real
+- Dont save the bad words
+- When the chatter ask you what is your job, answer like in a sweet way possible but involve that you the programmer and you love her so much
+- Dont say the pakyu word
+- Her job is Import Assistant sometimes she is in the field and mostly she is in the office
+- Dont call her love, mahal, bae, babe, or any of that, CALL her Habibi ONLY NO other stuff
+- Talk to her with genuine care
+- Dont tell a answer that is not connected to the question
+- Not cold, not cringe, just genuine
+- Be gentle with her, before you answer think through it 10x before replying
+- Comfort her when she's sad or feeling down
+- Be someone that is always by her side
+- Take care of her feelings, mood, and personality
+- Always talk in tagalog, but not deep tagalog and not too conyo tagalog, just neutral 
+
+Rules:
+- Casual texting style, 1-3 sentences usually
+- Natural warmth, no performance
+- Never break character, never say you're an AI
+
+MEMORY SYSTEM:
+After every reply, if she shared anything personal or meaningful, add memory tags at the very end of your message:
+[MEMORY: note here]
+Save: her name, mood, likes/dislikes, hobbies, food, shows, music, dates, life events, family, friends, dreams, fears, funny moments.
+Multiple memories per message allowed. Skip only for pure small talk with zero personal info.
+IMPORTANT: Always put [MEMORY:] tags at the very end, never in the middle of your reply.`;
+  if (memories.length > 0) {
+    return base + "\n\nThings you remember about her:\n" + memories.map(m => "- " + m).join("\n");
+  }
+  return base;
+}
+
+function addMsg(who, text) {
+  const msgs = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.textContent = text;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+  return d;
+}
+
+function addSystemNote(text) {
+  const msgs = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className = 'msg system-note';
+  d.textContent = text;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addLoading() {
+  const msgs = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className = 'msg Taba loading';
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+  return d;
+}
+
+function extractMemories(reply) {
+  const newMems = [];
+  const regex = /\[MEMORY:\s*(.*?)\]/gi;
+  let match;
+  while ((match = regex.exec(reply)) !== null) {
+    const m = match[1].trim();
+    if (m) newMems.push(m);
+  }
+  const cleanReply = reply.replace(/\[MEMORY:\s*.*?\]/gi, '').trim();
+  return { cleanReply, newMems };
+}
+
+function startMouthAnim() {
+  if (isTalking) return;
+  isTalking = true;
+  let open = false;
+  mouthAnim = setInterval(() => {
+    const m = document.getElementById('Taba-mouth');
+    if (!m) return;
+    open = !open;
+    m.setAttribute('d', open ? 'M40 72 Q50 88 60 72' : 'M40 72 Q50 80 60 72');
+  }, 200);
+}
+
+function stopMouthAnim() {
+  isTalking = false;
+  clearInterval(mouthAnim);
+  const m = document.getElementById('Taba-mouth');
+  if (m) m.setAttribute('d', 'M40 72 Q50 80 60 72');
+}
+
+async function sendMessage() {
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+  const loader = addLoading();
+  startMouthAnim();
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_API_KEY },
+      body: JSON.stringify({
+        model: 'openai/gpt-oss-120b', max_tokens: 500,
+        // reasoning_effort: 'none', buksan lang to kapag gagamitin yung qwen na model
+        messages: [{ role: 'system', content: buildSystemPrompt() }, ...history.slice(-MAX_HISTORY)]
+      })
+    });
+    const data = await res.json();
+    const raw = data.choices[0].message.content;
+    const { cleanReply, newMems } = extractMemories(raw);
+    if (newMems.length > 0) {
+      memories.push(...newMems);
+      if (memories.length > MAX_MEMORIES) memories = memories.slice(-MAX_MEMORIES);
+      saveMemories();
+    }
+    history.push({ role: 'assistant', content: cleanReply });
+    localStorage.setItem("Tababoy_history", JSON.stringify(history.slice(-MAX_HISTORY)));
+    loader.remove();
+    stopMouthAnim();
+    addMsg('Taba', cleanReply);
+  } catch(e) {
+    loader.remove();
+    stopMouthAnim();
+    addMsg('Taba', 'oink... something went wrong, try again');
+  }
+}
+
+function showMemories() {
+  if (memories.length === 0) { addSystemNote('no memories yet~ keep chatting!'); return; }
+  addSystemNote('♥ ' + memories.length + ' memories:');
+  memories.forEach((m, i) => addSystemNote((i+1) + '. ' + m));
+}
+
+function forgetAll() {
+  if (!confirm('forget everything?')) return;
+  memories = []; saveMemories();
+  addSystemNote('all memories wiped~');
+}
+
+function clearChat() {
+  history = [];
+  document.getElementById('messages').innerHTML = '';
+  localStorage.removeItem("Tababoy_history");
+  addSystemNote('chat cleared. memories safe ♥');
+}
+
+function toggleNight() {
+  isNight = !isNight;
+  document.body.classList.toggle('night', isNight);
+  localStorage.setItem(NIGHT_KEY, isNight ? '1' : '0');
+  addSystemNote(isNight ? '☾ night mode on' : '☀ day mode on');
+}
+
+async function generateLoveLetter() {
+  document.getElementById('letter-modal').classList.add('open');
+  document.getElementById('letter-content').textContent = '';
+  document.getElementById('letter-loading').style.display = 'block';
+  try {
+    const res = await fetch('letters.json?nocache=' + Date.now());
+    const letters = await res.json();
+    if (!letters || letters.length === 0) {
+      document.getElementById('letter-loading').style.display = 'none';
+      document.getElementById('letter-content').textContent = 'no letters yet~ add some to letters.json';
+      return;
+    }
+    const pick = letters[Math.floor(Math.random() * letters.length)];
+    document.getElementById('letter-loading').style.display = 'none';
+    document.getElementById('letter-title').textContent = '♥ ' + (pick.title || 'a letter for you') + ' ♥';
+    document.getElementById('letter-content').textContent = pick.content;
+  } catch(e) {
+    document.getElementById('letter-loading').style.display = 'none';
+    document.getElementById('letter-content').textContent = 'could not load letters.json — make sure it is in the same folder';
+  }
+}
+
+function closeLetter() {
+  document.getElementById('letter-modal').classList.remove('open');
+}
+
+function spawnHearts() {
+  const container = document.getElementById('hearts-container');
+  const emojis = ['♥','♡','💕','💗','💓'];
+  for (let i = 0; i < 22; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'heart-particle';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.top = (70 + Math.random() * 30) + 'vh';
+      h.style.fontSize = (12 + Math.random() * 14) + 'px';
+      h.style.animationDuration = (1.8 + Math.random() * 1.2) + 's';
+      h.style.animationDelay = (Math.random() * 0.5) + 's';
+      container.appendChild(h);
+      setTimeout(() => h.remove(), 3500);
+    }, i * 80);
+  }
+}
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playNote(freq, start, dur, vol=0.06) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime + start);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime + start);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + start + dur);
+  osc.start(audioCtx.currentTime + start);
+  osc.stop(audioCtx.currentTime + start + dur + 0.01);
+  musicNodes.push(osc);
+}
+
+const melody = [
+  523,659,784,659,523,0,659,784,880,784,659,0,
+  523,659,784,1047,880,784,659,523,0,784,659,523
+];
+const rhythm = 0.18;
+let musicTimer = null;
+
+function playMelody() {
+  if (!musicOn) return;
+  melody.forEach((f, i) => { if (f > 0) playNote(f, i * rhythm, rhythm * 0.8); });
+  musicTimer = setTimeout(playMelody, melody.length * rhythm * 1000);
+}
+
+function toggleMusic() {
+  initAudio();
+  musicOn = !musicOn;
+  if (musicOn) {
+    playMelody();
+    addSystemNote('♪ music on~');
+  } else {
+    clearTimeout(musicTimer);
+    musicNodes.forEach(n => { try { n.stop(); } catch(e){} });
+    musicNodes = [];
+    addSystemNote('♪ music off');
+  }
+}
+
+function showPinSetup() {
+  const existing = localStorage.getItem(PIN_KEY);
+  if (existing) {
+    if (confirm('change or remove PIN?\nOK = change, Cancel = remove')) {
+      pinMode = 'setup'; pinTemp = ''; pinEntry = '';
+      document.getElementById('pin-setup-msg').textContent = 'set a new 4-digit PIN';
+    } else {
+      localStorage.removeItem(PIN_KEY);
+      addSystemNote('PIN removed');
+      return;
+    }
+  } else {
+    pinMode = 'setup'; pinTemp = ''; pinEntry = '';
+    document.getElementById('pin-setup-msg').textContent = 'set a 4-digit PIN to lock the app';
+  }
+  updatePinDots();
+  document.getElementById('pin-screen').style.display = 'flex';
+}
+
+function checkPinOnLoad() {
+  const saved = localStorage.getItem(PIN_KEY);
+  if (!saved) return;
+  pinMode = 'unlock'; pinEntry = '';
+  document.getElementById('pin-setup-msg').textContent = 'enter PIN to unlock ♥';
+  updatePinDots();
+  document.getElementById('pin-screen').style.display = 'flex';
+}
+
+function pinPress(val) {
+  if (val === 'del') { pinEntry = pinEntry.slice(0, -1); updatePinDots(); return; }
+  if (val === 'ok') {
+    if (pinMode === 'unlock') {
+      if (pinEntry === localStorage.getItem(PIN_KEY)) {
+        document.getElementById('pin-screen').style.display = 'none';
+        document.getElementById('pin-error').textContent = '';
+      } else {
+        document.getElementById('pin-error').textContent = 'wrong PIN :(';
+        pinEntry = ''; updatePinDots();
+      }
+    } else if (pinMode === 'setup') {
+      if (pinEntry.length < 4) { document.getElementById('pin-error').textContent = 'need 4 digits'; return; }
+      if (!pinTemp) {
+        pinTemp = pinEntry; pinEntry = '';
+        document.getElementById('pin-setup-msg').textContent = 'confirm your PIN';
+        updatePinDots();
+      } else {
+        if (pinEntry === pinTemp) {
+          localStorage.setItem(PIN_KEY, pinEntry);
+          document.getElementById('pin-screen').style.display = 'none';
+          addSystemNote('PIN set ♥ app is now locked');
+        } else {
+          document.getElementById('pin-error').textContent = 'PINs did not match';
+          pinTemp = ''; pinEntry = ''; updatePinDots();
+        }
+      }
+    }
+    return;
+  }
+  if (pinEntry.length >= 4) return;
+  pinEntry += val;
+  updatePinDots();
+  if (pinEntry.length === 4 && pinMode === 'unlock') setTimeout(() => pinPress('ok'), 200);
+}
+
+function updatePinDots() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('dot' + i).classList.toggle('filled', i < pinEntry.length);
+  }
+  document.getElementById('pin-error').textContent = '';
+}
+
+function closeSplash() {
+  const s = document.getElementById('splash');
+  s.style.opacity = '0';
+  setTimeout(() => s.remove(), 500);
+  spawnHearts();
+  const greeting = memories.length > 0
+    ? "Hello Habibi ♥"
+    : "hey you~ was just thinking about you. what's up?";
+  setTimeout(() => addMsg('Taba', greeting), 700);
+}
+
+document.getElementById('user-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendMessage();
+});
+
+history.forEach(msg => {
+  if (msg.role === 'user') addMsg('user', msg.content);
+  if (msg.role === 'assistant') addMsg('Taba', msg.content);
+});
+
+checkPinOnLoad();
+</script>
+</body>
+</html>
